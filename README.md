@@ -5,7 +5,7 @@ Seven open prompts, 25 seconds each, one accepted answer per prompt, retries whi
 - `cultures/india.js`: prompts, accepted answers, spellings, rarity tiers and tier wording. Edit this to change content.
 - `js/match.js`: spelling, transliteration and combined answers ("nutella dosa"). The `mix` block in a pack says which words may combine.
 - `js/game.js`: rules, timer, scoring, tier names and points, screens.
-- `js/scene.js`: the 3D dig, drawn with three.js 0.160.0 (`js/vendor`). `js/sound.js`: sounds. `css/style.css`: the look.
+- `js/scene.js`: the painted world (2D canvas) and the 3D finds (three.js 0.160.0 in `js/vendor`). `js/sound.js`: sounds. `css/style.css`: the layout. The look follows the shared Relique style used by the globe.
 - `test/match.test.js`: run `node test/match.test.js` after any content change.
 
 To add a culture: copy `cultures/india.js`, change its key, id, name, layers and prompts, load it in `index.html`, and set `PACK` in `js/game.js`. The buried buildings, skyline and five finds in `js/scene.js` are Indian, so another culture needs its own set of those.

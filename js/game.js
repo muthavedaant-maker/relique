@@ -5,11 +5,11 @@
   const SECONDS = 25;
   // Points are centimetres dug. Tier 1 is the commonest answer, tier 5 the rarest.
   const TIERS = [
-    { name: 'Surface find', points: 10,  line: 'It was lying on top of the ground.' },
-    { name: 'Loose soil',   points: 25,  line: 'A few strokes of the brush.' },
-    { name: 'Packed clay',  points: 45,  line: 'You had to work for that.' },
-    { name: 'Buried floor', points: 70,  line: 'Few people dig this far.' },
-    { name: 'Relique',      points: 100, line: 'Hardly anyone would find this.' }
+    { name: 'Surface find', points: 10 },
+    { name: 'Loose soil',   points: 25 },
+    { name: 'Packed clay',  points: 45 },
+    { name: 'Buried floor', points: 70 },
+    { name: 'Relique',      points: 100 }
   ];
 
   const $ = id => document.getElementById(id);
@@ -50,76 +50,68 @@
 
   const screens = {
     start() {
-      $('panel').innerHTML = `
-        <h1 tabindex="-1">Dig up the answer nobody else finds</h1>
-        <p>${total} prompts about Indian culture, ${SECONDS} seconds each. Type any answer that fits. The rarer it is, the deeper you dig. Wrong guesses cost only time.</p>
-        <ul class="finds">${TIERS.map((t, i) => `<li>${pic(i + 1)}${esc(t.name)}<b>${t.points}${U}</b></li>`).join('')}</ul>
-        <div class="row"><button id="go">Start digging</button></div>
-        <p class="small" style="margin-top:14px">Pilot: rarity is our guess so far, not a count of real answers.</p>`;
+      $('panel').innerHTML = `<div class="split">
+        <div><h1 tabindex="-1">Dig up the answer nobody else finds</h1>
+          <p>${total} questions about ${esc(PACK.name)}, ${SECONDS} seconds each. The rarer your answer, the deeper you dig. Wrong guesses cost only time.</p>
+          <div class="row" style="margin-top:16px"><button class="go" id="go">Start digging</button><p class="small">Pilot round. Rarity is our guess so far.</p></div></div>
+        <ul class="finds">${TIERS.map((t, i) => `<li>${pic(i + 1)}${esc(t.name)}<b>${t.points}${U}</b></li>`).join('')}</ul></div>`;
       $('go').onclick = () => { window.Sound.wake(); ask(0); };
     },
 
     ask() {
       const p = PACK.prompts[s.i];
-      $('panel').innerHTML = `
+      $('panel').innerHTML = `<div>
         <div id="clock" role="timer" aria-label="Seconds left"><b></b><i></i></div>
         <h1 id="prompt">${esc(p.ask)}</h1>
         <form><input id="answer" aria-labelledby="prompt" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="80">
-          <button>Dig</button></form>
-        <p id="say" role="status"></p>
-        <button class="link" id="skip">Skip this prompt</button>`;
+          <button class="go">Dig</button></form>
+        <div class="foot"><p id="say" role="status"></p><button class="link" id="skip">Skip</button></div></div>`;
       const box = $('answer');
       box.value = s.typed;
       $('say').textContent = note;
       box.oninput = () => { s.typed = box.value; };
       document.querySelector('form').onsubmit = e => { e.preventDefault(); if (s.phase === 'ask') submit(box.value); };
       $('skip').onclick = () => finish({ tier: 0 });
-      box.focus();
+      box.focus({ preventScroll: true });
       run();
     },
 
     reveal() {
       const r = s.results[s.i], t = r.tier ? TIERS[r.tier - 1] : null, last = s.i === total - 1;
-      $('panel').innerHTML = (t ? `
-        <p class="gain">+${t.points}${U}</p>
-        <p class="tier">${esc(t.name)}. ${esc(t.line)}</p>
-        <h1 tabindex="-1">${esc(r.name)}</h1>
-        ${r.also ? `<p>You typed “${esc(r.typed)}”, which counts as ${esc(r.name)}.</p>` : ''}
-        ${r.note ? `<p>${esc(r.note)}.</p>` : ''}` : `
-        <h1 tabindex="-1">Nothing in the sieve</h1>
-        <p>Your trench stays as deep as it was. ${last ? '' : 'The next prompt starts when you are ready.'}</p>`)
-        + (s.tip ? `<p class="up"><b>Buried deeper:</b> ${esc(s.tip.name)}${s.tip.note ? '. ' + esc(s.tip.note) : ''}.</p>` : '')
-        + `<div class="row"><button id="next">${last ? 'See how deep you got' : 'Next prompt'}</button></div>`;
+      const facts = t ? [r.also ? `You typed “${esc(r.typed)}”.` : '', r.note ? esc(r.note) + '.' : ''].join(' ').trim() : last ? '' : 'The next question starts when you are ready.';
+      $('panel').innerHTML = `<div class="split"><div class="${t ? 'got' : ''}">
+        ${t ? `<div><p class="gain">+${t.points}${U}</p><p class="tier">${esc(t.name)}</p></div>` : ''}
+        <div><h1 tabindex="-1">${t ? esc(r.name) : 'Nothing in the sieve'}</h1>
+          ${facts ? `<p>${facts}</p>` : ''}
+          ${s.tip ? `<p class="up"><b>Buried deeper:</b> ${esc(s.tip.name)}${s.tip.note ? '. ' + esc(s.tip.note) : ''}.</p>` : ''}</div></div>
+        <button class="go" id="next">${last ? 'See how deep you got' : 'Next question'}</button></div>`;
       $('next').onclick = () => last ? end() : ask(s.i + 1);
       $('next').focus({ preventScroll: true });
-      scrollTo(0, 0);
     },
 
     end() {
-      const n = score(), best = Math.max(store.get(), n);
+      const n = score(), best = Math.max(store.get(), n), layer = layerAt(n);
       store.set(best);
-      const layer = layerAt(n);
       window.Scene.reveal(Math.max(...s.results.map(r => r.tier)));
-      $('panel').innerHTML = `
-        <h1 tabindex="-1">You dug ${n}${U} down</h1>
-        <p>${n ? `That is the ${esc(layer.name)} layer${layer.when ? ', ' + esc(layer.when) : ''}. ` : ''}The trench is ${top}${U} deep. Your best on this device is ${best}${U}.</p>
-        <div class="row"><button id="share">Copy result</button><button class="plain" id="again">Dig again</button></div>
+      $('panel').innerHTML = `<div><div class="split">
+        <div><h1 tabindex="-1">You dug ${n}${U} down</h1>
+          <p>${n ? `That is the ${esc(layer.name)} layer. ` : ''}The trench is ${top}${U} deep, and your best on this device is ${best}${U}.</p></div>
+        <div class="row"><button class="go" id="share">Copy result</button><button class="go quiet" id="again">Dig again</button></div></div>
         <p id="say" role="status"></p>
         <ol class="log">${s.results.map((r, i) => `<li>${pic(r.tier) || '<s></s>'}<b>${r.tier ? esc(r.name) : 'No answer'}</b>
-          <span>${esc(PACK.prompts[i].ask)}${r.tier ? '. ' + esc(TIERS[r.tier - 1].name) : ''}</span><em>${points(r)}</em></li>`).join('')}</ol>
+          <span>${esc(PACK.prompts[i].ask)}</span><em>${points(r)}</em></li>`).join('')}</ol>
         ${s.refused.length ? `<h2>Answers we turned down</h2>
-          <p>If any of these should have counted, copy them and send them to whoever shared this game with you.</p>
+          <p class="small">If any of these should have counted, copy them and send them to whoever shared this game with you.</p>
           <p id="refused">${s.refused.map(x => esc(x.typed)).join(', ')}</p>
-          <button class="plain" id="report">Copy turned-down answers</button>` : ''}`;
+          <button class="go quiet" id="report">Copy turned-down answers</button>` : ''}</div>`;
       $('share').onclick = () => copy(`${TITLE}, ${PACK.name} pilot round\n${n}${U} of ${top}${U}\n${s.results.map(r => '·▁▂▄▆█'[r.tier]).join(' ')}`, 'Result copied.');
       $('again').onclick = () => { s.results = []; s.refused = []; ask(0); };
       if ($('report')) $('report').onclick = () => copy(s.refused.map(x => `${PACK.prompts[x.i].ask}: ${x.typed}`).join('\n'), 'Turned-down answers copied.');
       document.querySelector('h1').focus({ preventScroll: true });
-      scrollTo(0, 0);
     }
   };
 
-  function show() { chrome(); screens[s.phase](); }
+  function show() { chrome(); document.body.className = s.phase; screens[s.phase](); $('panel').scrollTop = 0; }
 
   async function copy(text, done) {
     try { await navigator.clipboard.writeText(text); $('say').textContent = done; }
