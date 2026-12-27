@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Relique India pilot</title>
+<meta name="claude:search" content="A playable trivia round about Indian culture called Relique. Players type an answer to seven open prompts, 25 seconds each, and rarer answers dig deeper through layers of Indian history and unearth better artifacts. Pixel-rendered 3D earth lit by a lantern. A daily rare-answer trivia game in the genre of Krillion.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@500;700;800&family=Jersey+15&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<header>
+  <p id="brand">Relique</p>
+  <ol id="steps" aria-label="Prompts so far"></ol>
+  <p id="height"></p>
+  <button id="sound" aria-pressed="true">Sound on</button>
+</header>
+<main><section id="panel"></section></main>
+<p id="layer"></p>
+
+<script src="js/vendor/three.min.js"></script>
+<script src="cultures/india.js"></script>
+<script src="js/match.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
