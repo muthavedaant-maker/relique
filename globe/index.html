@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Relique globe</title>
+<meta name="claude:search" content="A spinning 3D globe for Relique, a daily culture trivia game. Drag to turn it, zoom, and click any country. Seven cultures have a landmark, their own time of day and a relic to dig up, and today's game is one tap away. Soft layered hills, haze and low sun, like a calm landscape game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Marcellus&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">{"imports":{"three":"./js/three/three.module.min.js","three/addons/utils/BufferGeometryUtils.js":"./js/three/BufferGeometryUtils.js"}}</script>
+</head>
+<body>
+<canvas id="stage" tabindex="0" aria-label="Globe. Drag or use the arrow keys to turn it, plus and minus to zoom, and click a country to choose it."></canvas>
+<svg id="land" aria-hidden="true"><path class="r"/><path class="r"/><g id="camp" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="none" d="M-150 0 L-112 -52 L-66 -58 L-26 0Z"/><path fill="none" stroke-width="2" d="M-112 -52 L-112 -66 M-66 -58 L-66 -70 M-150 0 L-166 4 M-26 0 L-10 4"/>
+<path stroke="none" d="M-112 -66 l15 4 l-15 5z"/>
+<path fill="none" stroke-width="2.6" d="M14 3 L34 -46 L54 3 M34 -46 L32 4"/><path fill="none" stroke-width="1.4" d="M34 -44 L34 -20"/><path stroke="none" d="M22 -20 h24 l-4 7 h-16z"/>
+<path stroke="none" d="M-2 0 l2 -17 q-3 -10 3 -15 q5 -2 7 3 l2 12 l-3 1 l1 16 l-4 0 l-2 -14 l-3 14z"/><circle stroke="none" cx="4" cy="-36" r="4.4"/><path stroke="none" d="M-4 -38 q8 -8 16 -1 l-4 0 q-5 -2 -9 1z"/><path fill="none" stroke-width="2.2" d="M8 -28 L20 -20 M24 -30 L15 2"/>
+<path fill="none" stroke-width="2" d="M78 4 L78 -12 M104 6 L104 -11 M130 8 L130 -10 M78 -9 L104 -8 L130 -7"/>
+</g><path class="r"/></svg>
+<div id="names"></div>
+<div id="tip" hidden></div>
+<p id="load" role="status">Shaping the globe</p>
+<header><p><a href="../" aria-label="Relique, back to the game">Relique</a></p><form id="search"><input id="find" list="all" autocomplete="off" placeholder="Find a country" aria-label="Find a country"><datalist id="all"></datalist></form></header>
+<section id="panel" aria-live="polite">
+<div><h1 id="name">Today we dig in India</h1><p id="about">Seven questions, 25 seconds each. The rarer your answer, the deeper you dig.</p></div>
+<div id="acts"><a class="go" id="play" href="../">Play today’s dig</a><button class="go" id="go" hidden>Dig here</button><button class="link" id="again">Preview the relic</button><button class="link" id="back" hidden>Today’s dig</button></div>
+<div id="shelf" role="group" aria-label="Relics"></div>
+</section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

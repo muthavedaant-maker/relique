@@ -53,7 +53,8 @@
       $('panel').innerHTML = `<div class="split">
         <div><h1 tabindex="-1">Dig up the answer nobody else finds</h1>
           <p>${total} questions about ${esc(PACK.name)}, ${SECONDS} seconds each. The rarer your answer, the deeper you dig. Wrong guesses cost only time.</p>
-          <div class="row" style="margin-top:16px"><button class="go" id="go">Start digging</button><p class="small">Pilot round. Rarity is our guess so far.</p></div></div>
+          <div class="row" style="margin-top:16px"><button class="go" id="go">Start digging</button><a class="link" href="globe/">Explore the globe</a></div>
+          <p class="small">Pilot round. Rarity is our guess so far.</p></div>
         <ul class="finds">${TIERS.map((t, i) => `<li>${pic(i + 1)}${esc(t.name)}<b>${t.points}${U}</b></li>`).join('')}</ul></div>`;
       $('go').onclick = () => { window.Sound.wake(); ask(0); };
     },
@@ -96,7 +97,7 @@
       $('panel').innerHTML = `<div><div class="split">
         <div><h1 tabindex="-1">You dug ${n}${U} down</h1>
           <p>${n ? `That is the ${esc(layer.name)} layer. ` : ''}The trench is ${top}${U} deep, and your best on this device is ${best}${U}.</p></div>
-        <div class="row"><button class="go" id="share">Copy result</button><button class="go quiet" id="again">Dig again</button></div></div>
+        <div class="row"><button class="go" id="share">Copy result</button><button class="go quiet" id="again">Dig again</button><a class="link" href="globe/">${n ? 'See your relic on the globe' : 'Explore the globe'}</a></div></div>
         <p id="say" role="status"></p>
         <ol class="log">${s.results.map((r, i) => `<li>${pic(r.tier) || '<s></s>'}<b>${r.tier ? esc(r.name) : 'No answer'}</b>
           <span>${esc(PACK.prompts[i].ask)}</span><em>${points(r)}</em></li>`).join('')}</ol>
